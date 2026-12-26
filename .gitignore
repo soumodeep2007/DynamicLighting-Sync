@@ -1,0 +1,22 @@
+# Build artifacts
+bin/
+obj/
+publish/
+msix_stage/
+out/
+.vs/
+*.user
+*.suo
+
+# MSIX packages & certificates (never commit private keys)
+*.msix
+*.appx
+*.msixbundle
+*.cer
+*.pfx
+*.pvk
+*.snk
+
+# Local user settings & logs
+settings.json
+*.log

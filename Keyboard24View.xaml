@@ -1,0 +1,26 @@
+<UserControl x:Class="DynamicLightingSync.Keyboard24View"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <Border Background="#0C0E13"
+            BorderBrush="#2A303C"
+            BorderThickness="1.5"
+            CornerRadius="10"
+            Padding="10">
+        <Grid>
+            <!-- Glowing Vertical Zone Columns (Dynamic from LampCount) -->
+            <UniformGrid x:Name="ZoneColumnsGrid" Rows="1"/>
+
+            <!-- Realistic Laptop Keyboard Silhouette Overlay (Keys, Arrows, Numpad) -->
+            <Grid x:Name="KeycapOverlay" IsHitTestVisible="False" Margin="2">
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="0.75*"/>
+                    <RowDefinition Height="*"/>
+                    <RowDefinition Height="*"/>
+                    <RowDefinition Height="*"/>
+                    <RowDefinition Height="*"/>
+                    <RowDefinition Height="*"/>
+                </Grid.RowDefinitions>
+            </Grid>
+        </Grid>
+    </Border>
+</UserControl>
