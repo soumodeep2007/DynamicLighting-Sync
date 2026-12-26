@@ -144,7 +144,7 @@ public sealed class LampManager : IDisposable
 
         lock (_hardwareLock)
         {
-            if (_lampArray == null || _allIndices.Length == 0) return;
+            if (_lampArray == null || !_lampArray.IsEnabled || _allIndices.Length == 0) return;
             int n = Math.Min(colors.Length, _allIndices.Length);
             var scaled = new WinColor[_allIndices.Length];
             for (int i = 0; i < n; i++)
@@ -195,7 +195,7 @@ public sealed class LampManager : IDisposable
     {
         lock (_hardwareLock)
         {
-            if (_lampArray == null) return;
+            if (_lampArray == null || !_lampArray.IsEnabled) return;
             try
             {
                 _lampArray.SetColor(WinColor.FromArgb(255, 0, 0, 0));
