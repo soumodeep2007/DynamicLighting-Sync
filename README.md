@@ -1,33 +1,56 @@
-# DynamicLighting Sync
+# DynamicLighting-Sync
 
-A lightweight, modular **.NET 8 WPF** desktop application packaged as a Windows 11 Dynamic Lighting (`com.microsoft.windows.lighting`) MSIX provider. Built to deliver **WASAPI Audio Sync with Smart Auto-Gain**, **Lazy Screen Color Sync**, and **24-Zone Manual / Ambient Presets** with per-zone brightness for any Windows `LampArray` keyboard (24-zone Lenovo LOQ, 4-zone laptops, or per-key RGB keyboards).
+A lightweight Windows 11 Dynamic Lighting (`HID LampArray`) sync application built with C# and WPF (.NET 8). Sync your compatible RGB keyboard, mouse, or peripherals with your screen colors, system audio, or custom ambient effects—with full background and system tray support.
 
-## Architecture
+---
 
-- **`LampManager.cs`**: Universal dynamic `LampArray` discovery (`LampCount` + normalized X/Y coordinates) and an exclusive state machine that stops and `Dispose()`s the active lighting engine before starting the next.
-- **`ManualEffectsEngine.cs`**: `Static`, `Breathing`, `ColorWave`, and `DualColorSplit` modes with a 24-vertical-column interactive layout, 8-slot custom `#HEX` color palette, per-zone brightness (`0%–100%`), and speed slider.
-- **`AudioSyncEngine.cs`**: WASAPI loopback visualizer (`AUDCLNT_STREAMFLAGS_LOOPBACK`) with Smart Auto-Gain leveling, Low / Mid / Peak beat colors, playback device selector (`Auto Default`, SteelSeries Sonar, USB speakers/headsets, etc.), Sensitivity, and Bass Boost sliders.
-- **`ScreenSyncEngine.cs`**: Strictly lazy-loaded screen ambient capture downscaled to `64x36` at ~30 FPS with automatic letterbox cropping. Allocates `0%` CPU / `0 MB` capture resources when Screen Sync is inactive.
-- **`SettingsService.cs`**: Persists preferences to `%LOCALAPPDATA%\DynamicLightingSync\settings.json`.
-- **`MainWindow.xaml` / `MainWindow.xaml.cs`**: Dark Fluent-style UI, Master Brightness slider (`0%–100%`), System Tray icon with auto-restore on second launch, Auto-Pause on Battery / Screen Lock, and Start with Windows toggle.
+## ✨ Features
 
-## Windows 11 Dynamic Lighting Setup (Required for Background Control)
+* **Screen Sync:** Real-time ambient screen color matching (~30 FPS) with automatic letterbox cropping, saturation, and smoothing controls.
+* **Audio Sync:** Reactive audio visualization using WASAPI loopback with device selection, smart auto-gain, bass boost, sensitivity sliders, and customizable 3-color gradients.
+* **Manual & Ambient Effects:** Static, breathing, color waves, dual-color split, an 8-color palette, and interactive 24-column per-zone color & brightness customization.
+* **Background & System Tray Support:** Keeps running seamlessly when minimized or hidden to the system tray.
+* **Smart Auto-Pause:** Optional automatic pause on Windows lock screen or when running on battery power.
 
-1. Open **Windows Settings** -> **Personalization** -> **Dynamic Lighting**.
-2. Turn **ON** *Use Dynamic Lighting on my devices*.
-3. Expand **Background light control**.
-4. Drag **DynamicLighting Sync** to **#1** (above *Legion Lighting Controller* and *Windows Lighting*).
+---
 
-Once prioritized at #1, **DynamicLighting Sync** controls your keyboard lighting continuously in the background even while minimized to the system tray or gaming.
+## 🚀 Installation
 
-## Build, Package & Install
+1. Download the latest release ZIP from the **[Releases](../../releases)** page and extract it (or clone this repository).
+2. Right-click **`install.ps1`** and select **Run with PowerShell** (or run `.\install.ps1` from PowerShell).
+   * *Note: This installs the self-signed certificate (`CN=DynamicLightingSyncDev`) to `LocalMachine\TrustedPeople` and `LocalMachine\Root`, builds/signs the MSIX if needed, and installs the `DynamicLightingSync` package.*
+3. Open **DynamicLighting Sync** from the Windows Start Menu.
 
-### Prerequisites
-- **.NET 8 SDK**: Install via PowerShell (`winget install Microsoft.DotNet.SDK.8`)
-- **Smart App Control**: If your Windows 11 PC has Smart App Control set to *Enforced*, Windows blocks locally compiled/self-signed `.exe` and `.msix` packages unless Smart App Control is turned **Off** in *Windows Security -> App & browser control -> Smart App Control settings*.
+### Uninstalling
+Right-click **`uninstall.ps1`** and select **Run with PowerShell** (or run `.\uninstall.ps1`) to cleanly remove the app, startup entry, and its certificate.
 
-### Install (Self-Signed MSIX)
-Download or clone this repository, open **Windows PowerShell** inside the extracted folder, and run:
+---
 
-```powershell
-powershell -ExecutionPolicy Bypass -File .\install.ps1
+## ⚙️ Important Setup: Keep Lighting Active in the Background
+
+Windows 11 enforces a priority list for background lighting apps. If you have other RGB software installed (such as **Lenovo Legion Space**, **ASUS Armoury Crate**, or **Razer Synapse**), Windows may hand lighting control back to those apps when you minimize **DynamicLighting Sync**.
+
+To keep **DynamicLighting Sync** running in the background:
+
+1. Open Windows **Settings** (`Win + I`) > **Personalization** > **Dynamic Lighting**.
+2. Expand **Background light control**.
+3. Drag **DynamicLighting Sync** to the **very top (#1)** of the list, above other lighting controllers.
+4. *(Optional)* If you have a specific device card listed at the top of the Dynamic Lighting page, click into your device and ensure **DynamicLighting Sync** is also #1 under its device-specific **Background light control**.
+
+---
+
+## 🛠️ Troubleshooting
+
+* **Lights stop when minimizing the app:** Make sure **DynamicLighting Sync** is ranked **#1** under *Settings > Personalization > Dynamic Lighting > Background light control*, and turn off competing ambient lighting modes inside third-party vendor apps (like Legion Space).
+* **App doesn't appear in Background light control:** Launch **DynamicLighting Sync** from the Start Menu once so it initializes your `LampArray` device, then reopen Windows Settings.
+
+---
+
+## 💻 Building from Source
+
+* **Requirements:** Windows 11 (Build 22621+), [.NET 8 SDK](https://dotnet.microsoft.com/download/dotnet/8.0), and `makeappx.exe` / `signtool.exe` (automatically restored via `Microsoft.Windows.SDK.BuildTools` on `dotnet restore`).
+* Build, sign, and package/install directly from PowerShell:
+  ```powershell
+  .\install.ps1
+  ```
+* Or build the `.NET 8` project only with `dotnet build DynamicLightingSync.csproj -c Release` (and `.\install.ps1 -PackOnly` to build and sign `out\DynamicLightingSync.msix` without installing).
